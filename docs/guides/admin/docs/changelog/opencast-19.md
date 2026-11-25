@@ -1,6 +1,91 @@
 Opencast 19 Changelog
 ---------------------
 
+## Opencast 19.11 (2026-11-23)
+- [[GHSA-87w3-phwh-q8vx](https://github.com/opencast/opencast/security/advisories/GHSA-87w3-phwh-q8vx)] - Path traversal through unvalidated media package and element identifiers leading to arbitrary file write, deletion, and remote code execution
+- [[GHSA-gr3h-hxr8-phqm](https://github.com/opencast/opencast/security/advisories/GHSA-gr3h-hxr8-phqm)] - Server-side template injection via workflow properties in FreeMarker-rendered workflow operation settings
+- [[GHSA-hgqh-jpvg-xx9f](https://github.com/opencast/opencast/security/advisories/GHSA-hgqh-jpvg-xx9f)] - Users can delete events they only have read access to
+- [[GHSA-x4wc-h58f-2wm9](https://github.com/opencast/opencast/security/advisories/GHSA-x4wc-h58f-2wm9)] - Unauthenticated reflected XSS in the REST documentation endpoint (/docs.html)
+- [[GHSA-qqqp-5j2v-jvfp](https://github.com/opencast/opencast/security/advisories/GHSA-qqqp-5j2v-jvfp)] - Cross-tenant exposure of playlists in multi-organization installations
+- [[GHSA-jrcq-hch7-gvv5](https://github.com/opencast/opencast/security/advisories/GHSA-jrcq-hch7-gvv5)] - Unconditional Trust of X-Forwarded-* Headers (No Trusted-Proxy Allowlist)
+
+## Opencast 19.10 (2026-10-28)
+- [[#8159](https://github.com/opencast/opencast/pull/8159)] -
+  Opencast 19.10 release notes
+- [[#8129](https://github.com/opencast/opencast/pull/8129)] -
+  Switch graphql-ui to vite
+- [[#8063](https://github.com/opencast/opencast/pull/8063)] -
+  Update Karaf to v4.4.12
+
+## Opencast 19.9 (2026-09-22)
+- [[#8053](https://github.com/opencast/opencast/pull/8053)] -
+  19.9 changelog
+- [[#7943](https://github.com/opencast/opencast/pull/7943)] -
+  Add logging to aid debugging of videosegmenter issues
+- [[#7933](https://github.com/opencast/opencast/pull/7933)] -
+  Log media package merging at debug level
+- [[#7899](https://github.com/opencast/opencast/pull/7899)] -
+  Match capture device keys by prefix, not substring
+- [[#7898](https://github.com/opencast/opencast/pull/7898)] -
+  Resolve wildcard timeline previews target flavor per track
+- [[#7895](https://github.com/opencast/opencast/pull/7895)] -
+  Add the anonymous role to every user
+- [[#7878](https://github.com/opencast/opencast/pull/7878)] -
+  Fix 500 error on GET /api/groups for API versions < 1.6.0
+- [[#7869](https://github.com/opencast/opencast/pull/7869)] -
+  Fix intermittent SchedulerServiceImplTest failures
+- [[#7786](https://github.com/opencast/opencast/pull/7786)] -
+  Adopter registration backend fixes
+
+## Opencast 19.8 (2026-08-12)
+- [[#7912](https://github.com/opencast/opencast/pull/7912)] -
+  19.8 changelog
+- [[#7872](https://github.com/opencast/opencast/pull/7872)] -
+  Fix duplicate userEntryPoint bean id for Shibboleth auth
+- [[#7802](https://github.com/opencast/opencast/pull/7802)] -
+  Update the paella-opencast-component and paella-opencast-core dependencies to their latest versions
+- [[#7790](https://github.com/opencast/opencast/pull/7790)] -
+  Fix captions not being published
+- [[#7788](https://github.com/opencast/opencast/pull/7788)] -
+  Fix timelinepreview error for events with captions track
+- [[#7752](https://github.com/opencast/opencast/pull/7752)] -
+  Changing `output-background` color code in partial-theming-watermark WF to a string
+- [[#7736](https://github.com/opencast/opencast/pull/7736)] -
+  Upgrade paella 8
+
+## Opencast 19.7 (2026-07-14)
+- [[#7764](https://github.com/opencast/opencast/pull/7764)] -
+  19.7 release notes
+- [[#7753](https://github.com/opencast/opencast/pull/7753)] -
+  Fix tag operation by adding missing callback
+- [[#7752](https://github.com/opencast/opencast/pull/7752)] -
+  Changing output-background color code in partial-theming-watermark WF to a string
+- [[#7736](https://github.com/opencast/opencast/pull/7736)] -
+  Upgrade paella 8
+- [[#7730](https://github.com/opencast/opencast/pull/7730)] -
+  Enforce absense of ACL deny rules
+
+## Opencast 19.6 (2026-06-16)
+- [[#7725](https://github.com/opencast/opencast/pull/7725)] -
+  19.6 release notes and changelog
+- [[#7703](https://github.com/opencast/opencast/pull/7703)] -
+  Correct and expand configuration panel json documentation
+- [[#7697](https://github.com/opencast/opencast/pull/7697)] -
+  Fix missed subtitle-timeshift configuration key
+- [[#7692](https://github.com/opencast/opencast/pull/7692)] -
+  Service error states incorrectly cleared
+- [[#7685](https://github.com/opencast/opencast/pull/7685)] -
+  Make `/play` preserve query parameters
+- [[#7670](https://github.com/opencast/opencast/pull/7670)] -
+  Only switch org if orgs are different
+- [[#7669](https://github.com/opencast/opencast/pull/7669)] -
+  Install markdownlint if needed
+- [[#7666](https://github.com/opencast/opencast/pull/7666)] -
+  Properly update git submodules
+- [[#7665](https://github.com/opencast/opencast/pull/7665)] -
+  Opencast 19.5 changelogs
+
+
 ## Opencast 19.5 (2026-05-14)
 - [[#7657](https://github.com/opencast/opencast/pull/7657)] -
   19.5 release notes
