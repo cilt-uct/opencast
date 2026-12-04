@@ -1,6 +1,6 @@
 id: google-speech-start-transcription
 title: Start Google Speech Transcription
-tags: 
+tags:
   - archive
 description: Start the Google speech transcription service.
 configuration_panel:
@@ -45,7 +45,7 @@ operations:
   - id: google-speech-start-transcription
     fail-on-error: true
     exception-handler-workflow: partial-error
-    description: Start Google Speech transcription job 
+    description: Start Google Speech transcription job
     configurations:
       # Skip this operation if flavor already exists. Used for cases when mp already has captions.
       - skip-if-flavor-exists: ${skipFlavor}
