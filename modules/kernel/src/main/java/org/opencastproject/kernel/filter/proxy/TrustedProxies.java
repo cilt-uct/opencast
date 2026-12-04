@@ -117,6 +117,12 @@ public class TrustedProxies {
     if (!isIpLiteral(address)) {
       return false;
     }
+
+    // Normalise bracketed IPv6 addresses
+    if (address.startsWith("[") && address.endsWith("]")) {
+      address = address.substring(1, address.length() - 1);
+    }
+
     for (IpAddressMatcher matcher : matchers) {
       // Never throws: isIpLiteral() guarantees a parsable literal, so no name resolution can happen here
       if (matcher.matches(address)) {
@@ -189,6 +195,11 @@ public class TrustedProxies {
   private static boolean isIpLiteral(String address) {
     if (StringUtils.isBlank(address)) {
       return false;
+    }
+
+    // Remove brackets surrounding IPv6 literals
+    if (address.startsWith("[") && address.endsWith("]")) {
+      address = address.substring(1, address.length() - 1);
     }
 
     if (address.indexOf(':') < 0) {

@@ -160,4 +160,19 @@ public class TrustedProxiesTest {
     assertEquals("::1", trusted.resolveClientAddress(PROXY, "::1"));
   }
 
+  @Test
+  public void testBracketedIpv6Addresses() {
+    TrustedProxies trusted = configure(null);
+
+    // Bracketed IPv6 loopback addresses should be recognised as trusted
+    assertTrue(trusted.isTrusted("[::1]"));
+    assertTrue(trusted.isTrusted("[0:0:0:0:0:0:0:1]"));
+
+    // Unbracketed IPv6 addresses should continue to work
+    assertTrue(trusted.isTrusted("::1"));
+    assertTrue(trusted.isTrusted("0:0:0:0:0:0:0:1"));
+
+    // Bracketed addresses outside the trusted ranges must remain untrusted
+    assertFalse(trusted.isTrusted("[2001:db8::1]"));
+  }
 }
