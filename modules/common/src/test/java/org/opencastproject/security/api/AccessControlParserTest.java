@@ -96,12 +96,12 @@ public class AccessControlParserTest {
     Assert.assertTrue(acl.getEntries().contains(denyRule));
 
     String json = AccessControlParser.toJson(acl);
-    AccessControlList jsonAfter =  AccessControlParser.parseAcl(json);
-    Assert.assertFalse(jsonAfter.getEntries().stream().anyMatch(e -> e.getAction().equals("DENY")));
+    AccessControlList jsonAfter = AccessControlParser.parseAcl(json);
+    Assert.assertTrue(jsonAfter.getEntries().contains(denyRule));
 
     String xml = AccessControlParser.toXml(acl);
-    AccessControlList xmlAfter =  AccessControlParser.parseAcl(json);
-    Assert.assertFalse(xmlAfter.getEntries().stream().anyMatch(e -> e.getAction().equals("DENY")));
+    AccessControlList xmlAfter = AccessControlParser.parseAcl(xml);
+    Assert.assertTrue(xmlAfter.getEntries().contains(denyRule));
   }
 
 }
