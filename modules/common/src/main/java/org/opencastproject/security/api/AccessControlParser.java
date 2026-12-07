@@ -100,8 +100,6 @@ public final class AccessControlParser {
     } else {
       parsed = parseXml(IOUtils.toInputStream(serializedForm, ENCODING));
     }
-    //Filter the parsed list of anything that's not an allow rule.  This matches the behaviour from the API endpoints.
-    parsed = new AccessControlList(parsed.getEntries().stream().filter(AccessControlEntry::isAllow).toList());
     return parsed;
   }
 
