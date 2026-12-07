@@ -41,7 +41,7 @@
     "SELECT_COPY_TARGET": "Select destination series",
     "COPY": "Copy",
     "COPY_IN_PROGRESS": "Starting copy…",
-    "CREATOR": "da {{{creator}}}"
+    "CREATOR": "da {{creator}}"
   },
   "EVENTS": {
     "EVENTS": {
