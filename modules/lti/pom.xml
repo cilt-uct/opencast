@@ -7,7 +7,7 @@
   <parent>
     <groupId>org.opencastproject</groupId>
     <artifactId>base</artifactId>
-    <version>19-SNAPSHOT</version>
+    <version>19.11</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
   <properties>
@@ -16,7 +16,7 @@
   </properties>
   <dependencies>
     <dependency>
-    
+
       <groupId>org.tsugi</groupId>
       <artifactId>tsugi-util</artifactId>
       <version>0.2.1</version>

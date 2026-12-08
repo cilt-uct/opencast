@@ -22,7 +22,6 @@ package org.opencastproject.scheduler.impl;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.opencastproject.scheduler.impl.SchedulerUtil.calculateChecksum;
-import static org.opencastproject.security.api.SecurityConstants.GLOBAL_ADMIN_ROLE;
 import static org.opencastproject.util.EqualsUtil.ne;
 import static org.opencastproject.util.RequireUtil.notEmpty;
 import static org.opencastproject.util.RequireUtil.notNull;
@@ -77,6 +76,8 @@ import org.opencastproject.security.api.AccessControlUtil;
 import org.opencastproject.security.api.AuthorizationService;
 import org.opencastproject.security.api.Organization;
 import org.opencastproject.security.api.OrganizationDirectoryService;
+import org.opencastproject.security.api.Permissions;
+import org.opencastproject.security.api.SecurityConstants;
 import org.opencastproject.security.api.SecurityService;
 import org.opencastproject.security.api.UnauthorizedException;
 import org.opencastproject.security.api.User;
@@ -821,8 +822,43 @@ public class SchedulerServiceImpl extends AbstractIndexProducer implements Sched
   }
 
   private boolean isAdmin() {
-    return (securityService.getUser().hasRole(GLOBAL_ADMIN_ROLE)
-            || securityService.getUser().hasRole(securityService.getOrganization().getAdminRole()));
+    final User currentUser = securityService.getUser();
+
+    // Global admin
+    if (currentUser.hasRole(SecurityConstants.GLOBAL_ADMIN_ROLE)) {
+      return true;
+    }
+
+    // Organization admin
+    final Organization currentOrg = securityService.getOrganization();
+    return currentUser.getOrganization().getId().equals(currentOrg.getId()) && currentUser.hasRole(
+        currentOrg.getAdminRole());
+  }
+
+  /**
+   * Ensure the current user is allowed to remove the given event, before anything is actually removed.
+   *
+   * @param mediaPackageId
+   *          the media package identifier of the event to remove
+   * @throws UnauthorizedException
+   *           if the current user may not remove the event
+   */
+  private void assertCanRemoveEvent(String mediaPackageId) throws UnauthorizedException {
+
+    if (isAdmin()) {
+      return;
+    }
+
+    Optional<MediaPackage> mediaPackage = assetManager.getMediaPackage(mediaPackageId);
+    if (mediaPackage.isPresent()) {
+      if (!authorizationService.hasPermission(mediaPackage.get(), Permissions.Action.WRITE.toString())) {
+        throw new UnauthorizedException(securityService.getUser(), Permissions.Action.WRITE.toString());
+      }
+    }
+    else {
+      // don't tell non-admin if they just don't have access or mp doesn't exist to prevent information leakage
+      throw new UnauthorizedException(securityService.getUser(), Permissions.Action.WRITE.toString());
+    }
   }
 
   private Optional<DublinCoreCatalog> loadEpisodeDublinCoreFromAsset(Snapshot snapshot) {
@@ -854,8 +890,9 @@ public class SchedulerServiceImpl extends AbstractIndexProducer implements Sched
 
   @Override
   public synchronized void removeEvent(String mediaPackageId)
-          throws NotFoundException, SchedulerException {
+          throws NotFoundException, UnauthorizedException, SchedulerException {
     notEmpty(mediaPackageId, "mediaPackageId");
+    assertCanRemoveEvent(mediaPackageId);
 
     boolean notFoundInDatabase = false;
     boolean notFoundInAssetManager;
