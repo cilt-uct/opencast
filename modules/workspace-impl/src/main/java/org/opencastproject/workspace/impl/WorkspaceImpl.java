@@ -836,7 +836,11 @@ public final class WorkspaceImpl implements Workspace {
    *         if the file is outside the workspace root
    */
   private File workspaceFile(String... path) {
-    return FileSupport.requireWithinRoot(Paths.get(wsRoot, path).toFile(), new File(wsRoot));
+    File file = FileSupport.requireWithinRoot(Paths.get(wsRoot, path).toFile(), new File(wsRoot));
+    if (file.toPath().toAbsolutePath().normalize().equals(Paths.get(wsRoot).toAbsolutePath().normalize())) {
+      throw new IllegalStateException("Workspace path must not equal the workspace root");
+    }
+    return file;
   }
 
   /**
