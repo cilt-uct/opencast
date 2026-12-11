@@ -38,7 +38,6 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import java.util.Collections;
 
 import javax.ws.rs.core.Response;
 
@@ -278,7 +277,9 @@ public class OsgiAclServiceRestEndpointTest {
         .formParam("acl", publicAclWrite2)
         .expect()
         .body("name", equalTo(aclName))
-        .body("acl.ace", equalTo(Collections.emptyList()))
+        .body("acl.ace[0].allow", equalTo(false))
+        .body("acl.ace[0].action", equalTo("write"))
+        .body("acl.ace[0].role", equalTo("SERIES_10_INSTRUCTOR"))
         .statusCode(OK)
         .when().put(host("/acl/{aclId}"));
     given()
