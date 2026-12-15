@@ -243,8 +243,6 @@ nav:
       - Move Storage: "workflowoperationhandlers/move-storage-woh.md"
       - Multiencode: "workflowoperationhandlers/multiencode-woh.md"
       - Mux: "workflowoperationhandlers/mux-woh.md"
-      - Nibity Attach Transcription: "workflowoperationhandlers/nibity-attach-transcription-woh.md"
-      - Nibity Start Transcription: "workflowoperationhandlers/nibity-start-transcription-woh.md"
       - Partial Import: "workflowoperationhandlers/partial-import-woh.md"
       - Post Media Package: "workflowoperationhandlers/postmediapackage-woh.md"
       - Prepare A/V: "workflowoperationhandlers/prepareav-woh.md"
