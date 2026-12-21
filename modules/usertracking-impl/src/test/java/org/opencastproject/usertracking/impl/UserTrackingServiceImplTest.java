@@ -37,6 +37,7 @@ import org.junit.Test;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Properties;
@@ -74,6 +75,70 @@ public class UserTrackingServiceImplTest {
     props.setProperty("org.opencastproject.usertracking.detailedtrack", "false");
     service.updated(props);
     Assert.assertFalse(service.getUserTrackingEnabled());
+  }
+
+  @Test
+  public void testHashedSessionIds() throws Exception {
+    String sessionId = "session123";
+    String hashedSessionId = "dnarkfC96XGHEzGNi9ir2xi1sX5iU5BZ5eH5C8NJhxcQ5MAch/VKApwPymhwOpERLGVFttMsNnZUM6374CdQEg==";
+    UserSession session = createUserSession(sessionId, "me", "127.0.0.1");
+    session.setUserAgent("test agent");
+    UserAction footprint = createUserAction(
+        UserTrackingServiceImpl.FOOTPRINT_KEY, "mp", 10, 20, new Date(), session);
+    service.addUserFootprint(footprint, session);
+    UserAction event = createUserAction("play", "mp", 20, 20, new Date(), session);
+    service.addUserTrackingEvent(event, session);
+
+    Assert.assertEquals(sessionId, session.getSessionId());
+    Assert.assertEquals(hashedSessionId, service.getUserAction(footprint.getId()).getSession().getSessionId());
+    UserSession storedSession = service.getUserAction(event.getId()).getSession();
+    Assert.assertEquals(hashedSessionId, storedSession.getSessionId());
+    Assert.assertEquals("me", storedSession.getUserId());
+    Assert.assertEquals("127.0.0.1", storedSession.getUserIp());
+    Assert.assertEquals("test agent", storedSession.getUserAgent());
+    service.db.exec(em -> {
+      Assert.assertEquals(Arrays.asList(hashedSessionId),
+          em.createNativeQuery("SELECT session_id FROM oc_user_session").getResultList());
+      Assert.assertEquals(Arrays.asList(hashedSessionId, hashedSessionId),
+          em.createNativeQuery("SELECT session_id FROM oc_user_action").getResultList());
+      return null;
+    });
+    Assert.assertEquals(1, service.getViews("mp"));
+
+    createAndVerifyUserAction("play", "session456", "mp", "me", "127.0.0.1", 20, 20);
+    Assert.assertEquals(2, service.getViews("mp"));
+  }
+
+  @Test
+  public void testSessionLoggingDisabled() throws Exception {
+    Properties props = new Properties();
+    props.setProperty(UserTrackingServiceImpl.SESSION_LOGGING, "false");
+    service.updated(props);
+
+    UserAction footprint = createAndVerifyUserAction(
+        UserTrackingServiceImpl.FOOTPRINT_KEY, "session123", "mp", "me", "127.0.0.1", 10, 20);
+    UserAction event = createAndVerifyUserAction(
+        "play", "session456", "mp", "me", "127.0.0.1", 20, 20);
+    Assert.assertEquals("-omitted-", service.getUserAction(footprint.getId()).getSession().getSessionId());
+    Assert.assertEquals("-omitted-", service.getUserAction(event.getId()).getSession().getSessionId());
+    Assert.assertEquals(1, service.getViews("mp"));
+  }
+
+  @Test
+  public void testHistoricalSessionIdsUnchanged() throws Exception {
+    UserSession session = createUserSession("session123", "me", "127.0.0.1");
+    UserAction historicalAction = createUserAction("play", "mp", 10, 20, new Date(), session);
+    service.db.execTx(em -> {
+      em.persist(session);
+      em.persist(historicalAction);
+      return null;
+    });
+
+    UserAction newAction = createAndVerifyUserAction(
+        "play", "session123", "mp", "me", "127.0.0.1", 20, 30);
+    Assert.assertEquals("session123", service.getUserAction(historicalAction.getId()).getSession().getSessionId());
+    Assert.assertNotEquals("session123", service.getUserAction(newAction.getId()).getSession().getSessionId());
+    Assert.assertEquals(2, service.getViews("mp"));
   }
 
   /**

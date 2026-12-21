@@ -39,7 +39,8 @@ public interface UserTrackingService {
    * @param a
    *          The UserAction that will be added to the database
    * @param session
-   *          The UserSession associated with this footprint
+   *          The UserSession associated with this footprint, with the original session ID.
+   *          The stored session ID returned with the action is hashed when session logging is enabled.
    * @return the updated annotation, with a new ID. NULL if there are errors while adding the annotation.
    * @throws UserTrackingException
    *           if the user tracking service encounters an error
@@ -53,7 +54,8 @@ public interface UserTrackingService {
    * @param a
    *          The UserAction that will be added to the database
    * @param session
-   *          The UserSession associated with this footprint
+   *          The UserSession associated with this event, with the original session ID.
+   *          The stored session ID returned with the action is hashed when session logging is enabled.
    * @return the updated annotation, with a new ID. NULL if there are errors while adding the annotation.
    * @throws UserTrackingException
    *           if the user tracking service encounters an error

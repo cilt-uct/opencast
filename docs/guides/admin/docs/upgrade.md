@@ -43,6 +43,21 @@ This script will drop a table which is no longer used in Opencast 19. You will f
 upgrade scripts in `docs/upgrade/{{ opencast_major_version() | int - 1 }}_to_{{ opencast_major_version() }}/`. **Make
 sure to backup your database before migrating, to be able to easily revert changes, if necessary.**
 
+### Usertracking session hashes
+
+The usertracking session-hashing change assumes the existing `session_id` columns in `oc_user_session` and
+`oc_user_action` support 100 characters. The entity mapping now reflects this size, including the action's
+foreign-key column, which derives its type from the session's primary key. No database migration is included.
+Verify that both columns can hold the 88-character Base64-encoded SHA-512 digest before deploying this change.
+
+With `org.opencastproject.usertracking.log.session=true`, newly recorded actions use a Base64-encoded SHA-512 hash of
+the UTF-8 session ID rather than the HTTP session ID itself. The action's foreign key and the connected session use
+the same hash. With session logging disabled, the existing `-omitted-` value is retained.
+
+Historical session IDs and actions are not rewritten. If an HTTP session spans the upgrade, its new actions belong
+to a new hashed session record; reports spanning the upgrade may therefore count that session twice. Historical
+raw session IDs remain in the database and backups.
+
 
 ## Index Rebuild
 
