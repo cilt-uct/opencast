@@ -52,7 +52,7 @@ import javax.xml.bind.annotation.XmlType;
 public class UserSessionImpl implements UserSession {
 
   @Id
-  @Column(name = "session_id", length = 50)
+  @Column(name = "session_id", length = 100)
   @XmlElement(name = "sessionId")
   private String sessionId;
 

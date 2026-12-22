@@ -50,8 +50,12 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Calendar;
 import java.util.Dictionary;
 import java.util.GregorianCalendar;
@@ -171,7 +175,7 @@ public class UserTrackingServiceImpl implements UserTrackingService, ManagedServ
     }
 
     try {
-      return db.execTx(em -> {
+      return db.execTxChecked(em -> {
         UserSession userSession = populateSession(em, session);
         List<UserAction> userActions = em
             .createNamedQuery("findLastUserFootprintOfSession", UserAction.class)
@@ -220,7 +224,7 @@ public class UserTrackingServiceImpl implements UserTrackingService, ManagedServ
     }
 
     try {
-      return db.execTx(em -> {
+      return db.execTxChecked(em -> {
         UserSession userSession = populateSession(em, session);
         a.setSession(userSession);
         em.persist(a);
@@ -231,24 +235,35 @@ public class UserTrackingServiceImpl implements UserTrackingService, ManagedServ
     }
   }
 
-  private synchronized UserSession populateSession(EntityManager em, UserSession session) {
+  private synchronized UserSession populateSession(EntityManager em, UserSession session)
+          throws NoSuchAlgorithmException {
     // assumption: this code is only called inside a DB transaction
     //             => transaction retries are handled outside this method
+    String sessionId = logSession
+        ? Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512")
+            .digest(session.getSessionId().getBytes(StandardCharsets.UTF_8)))
+        : session.getSessionId();
     try {
       // Try and find the session. If not found, persist it
       return namedQuery.find(
           "findUserSessionBySessionId",
           UserSession.class,
-          Pair.of("sessionId", session.getSessionId())
+          Pair.of("sessionId", sessionId)
       ).apply(em);
     } catch (NoResultException n) {
-      em.persist(session);
+      // Keep the caller's session ID unchanged so reuse and transaction retries do not hash it again.
+      UserSession userSession = new UserSessionImpl();
+      userSession.setSessionId(sessionId);
+      userSession.setUserId(session.getUserId());
+      userSession.setUserIp(session.getUserIp());
+      userSession.setUserAgent(session.getUserAgent());
+      em.persist(userSession);
       // Commit the session object so that it's immediately found by other threads
       EntityTransaction tx = em.getTransaction();
       tx.commit();
       tx.begin(); // start a new transaction to continue after session population
+      return userSession;
     }
-    return session;
   }
 
   public UserActionList getUserActions(int offset, int limit) {

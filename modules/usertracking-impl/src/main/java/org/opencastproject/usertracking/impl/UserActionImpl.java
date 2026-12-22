@@ -125,7 +125,7 @@ public class UserActionImpl implements UserAction {
   private String mediapackageId;
 
   @ManyToOne(targetEntity = UserSessionImpl.class)
-  @JoinColumn(name = "session_id")
+  @JoinColumn(name = "session_id", referencedColumnName = "session_id")
   @XmlElement(name = "sessionId")
   private UserSessionImpl session;
 

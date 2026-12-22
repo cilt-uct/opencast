@@ -1,5 +1,12 @@
 # Opencast 19: Release Notes
 
+## Unreleased
+
+Usertracking now stores session IDs as Base64-encoded SHA-512 hashes for newly recorded data, preserving the link
+between user actions and sessions without storing the HTTP session ID. Existing records are unchanged, and disabling
+session logging still stores `-omitted-`. No database migration is included; both session ID columns must support
+100 characters. See the [upgrade notes](upgrade.md#usertracking-session-hashes).
+
 ## Opencast 19.11
 
 This version contains only a number of security issue fixes, two of which are rated critical.  The fixes, in order of
