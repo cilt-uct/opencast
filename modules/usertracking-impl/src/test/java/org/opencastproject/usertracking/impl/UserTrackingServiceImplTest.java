@@ -80,7 +80,7 @@ public class UserTrackingServiceImplTest {
   @Test
   public void testHashedSessionIds() throws Exception {
     String sessionId = "session123";
-    String hashedSessionId = "dnarkfC96XGHEzGNi9ir2xi1sX5iU5BZ5eH5C8NJhxcQ5MAch/VKApwPymhwOpERLGVFttMsNnZUM6374CdQEg==";
+    String hashedSessionId = "H0zTnGQsrIVtAo93QDh+QlXQdUZKBZFnYXMOcw==";
     UserSession session = createUserSession(sessionId, "me", "127.0.0.1");
     session.setUserAgent("test agent");
     UserAction footprint = createUserAction(

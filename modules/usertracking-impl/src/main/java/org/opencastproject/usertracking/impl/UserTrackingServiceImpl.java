@@ -240,7 +240,7 @@ public class UserTrackingServiceImpl implements UserTrackingService, ManagedServ
     // assumption: this code is only called inside a DB transaction
     //             => transaction retries are handled outside this method
     String sessionId = logSession
-        ? Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512")
+        ? Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-512/224")
             .digest(session.getSessionId().getBytes(StandardCharsets.UTF_8)))
         : session.getSessionId();
     try {
